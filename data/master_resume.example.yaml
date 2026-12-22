@@ -1,0 +1,65 @@
+# MASTER RESUME: everything you've done, in one place.
+# Copy this file to data/master_resume.yaml and replace it with YOUR details.
+# The agent only ever picks, reorders and rephrases what's written here. It never adds new facts,
+# so put in every real skill, project and result (with real numbers) you might want to show.
+
+basics:
+  name: Aarav Mehta
+  email: aarav.mehta@example.com
+  phone: "+91 98765 43210"
+  location: Mumbai, India
+  linkedin: linkedin.com/in/aarav-mehta-example
+  github: github.com/aarav-example
+  portfolio: ""
+
+summary: >-
+  Software engineer with hands-on internship experience building React dashboards and Python/FastAPI
+  services, and personal projects in retrieval-augmented generation and multi-agent workflows.
+
+skills:
+  Languages: [Python, JavaScript, TypeScript, SQL, Java]
+  Frontend: [React, Tailwind, HTML, CSS, Redux]
+  Backend: [FastAPI, Node.js, Express, REST APIs]
+  Databases: [PostgreSQL, MySQL, SQLite, MongoDB]
+  AI/ML: [LLMs, RAG, LangGraph, LangChain, Embeddings, Prompt Engineering, Gemini]
+  Tools: [Git, Docker, GitHub Actions, Linux, Postman]
+
+experience:
+  - company: Example Tech Pvt Ltd
+    role: Software Engineer Intern
+    location: Mumbai
+    start: Jan 2026
+    end: Oct 2026
+    bullets:
+      - Built 6 React dashboard pages used by 40+ internal users to track review status, cutting manual status emails by about half.
+      - Developed FastAPI endpoints with PostgreSQL for reporting, and added pagination and caching that brought page load time from 4s to 1.2s.
+      - Built an LLM-powered chatbot that answers questions over internal process documents using retrieval-augmented generation.
+      - Wrote unit tests with Pytest and set up a GitHub Actions pipeline that runs them on every pull request.
+
+projects:
+  - name: Hiring Pipeline App
+    tech: [FastAPI, SQLite, Gemini, JavaScript]
+    link: github.com/aarav-example/hiring-app
+    bullets:
+      - Built a resume ranking system that combines embedding similarity with an LLM structured review to rank 200+ resumes per job.
+      - Added role-based access (HR vs interviewer), stage tracking and Excel export; deployed on Render.
+  - name: Legal Document Assistant
+    tech: [React, Node.js, FastAPI, RAG]
+    link: ""
+    bullets:
+      - Built summarization, translation and Q&A over legal documents for law students using a RAG pipeline.
+      - Designed the React frontend and merged two backends into a single FastAPI service.
+  - name: Personal Tracker App
+    tech: [React Native, Express, PostgreSQL]
+    link: ""
+    bullets:
+      - Built a mobile habit and expense tracker with an Express API and PostgreSQL, deployed on Vercel.
+
+education:
+  - institution: Example Institute of Technology, Mumbai
+    degree: B.E. Computer Engineering
+    start: 2023
+    end: 2026
+    score: "CGPA 8.4/10"
+
+certifications: []

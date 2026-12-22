@@ -1,0 +1,78 @@
+[
+  {
+    "id": "demo:nimbuslabs:1",
+    "company": "Nimbus Labs",
+    "title": "Software Engineer - Frontend (Fresher)",
+    "location": "Mumbai, India",
+    "url": "https://example.com/jobs/nimbus-frontend",
+    "days_ago": 0,
+    "domain": "nimbuslabs.example",
+    "description": "We are looking for a fresher frontend engineer to build customer dashboards.\nYou will:\n- Build React and TypeScript components with Tailwind\n- Work with REST APIs built in Node.js\n- Write tests with Jest\n- Collaborate with designers in Figma\nRequirements: 0-1 years of experience, strong JavaScript, React, Git. Good communication and teamwork."
+  },
+  {
+    "id": "demo:kiranacloud:2",
+    "company": "Kirana Cloud",
+    "title": "AI Engineer - New Grad",
+    "location": "Bengaluru, India (Hybrid)",
+    "url": "https://example.com/jobs/kirana-ai",
+    "days_ago": 1,
+    "domain": "kiranacloud.example",
+    "description": "Join our GenAI team building agents for retail ops.\n- Build RAG pipelines and AI agents with LangGraph or LangChain\n- Work with embeddings and a vector database (pgvector)\n- Ship Python services with FastAPI and Docker on AWS\n- Evaluate LLM outputs and do prompt engineering\nNice to have: fine-tuning, Kubernetes.\nOpen to 2025/2026 graduates."
+  },
+  {
+    "id": "demo:paisapath:3",
+    "company": "PaisaPath",
+    "title": "Backend Developer (Python)",
+    "location": "Remote - India",
+    "url": "https://example.com/jobs/paisapath-backend",
+    "days_ago": 2,
+    "remote": true,
+    "description": "Build payment reconciliation services.\n- Python, FastAPI or Django\n- PostgreSQL and Redis\n- Kafka for event streaming\n- CI/CD with GitHub Actions\nRequirements: 0-2 years, good SQL, unit testing with Pytest."
+  },
+  {
+    "id": "demo:orbitly:4",
+    "company": "Orbitly",
+    "title": "Senior Software Engineer",
+    "location": "Pune, India",
+    "url": "https://example.com/jobs/orbitly-senior",
+    "days_ago": 0,
+    "description": "6+ years of experience in Java and Spring Boot microservices. Lead a team of 4."
+  },
+  {
+    "id": "demo:greenbyte:5",
+    "company": "GreenByte",
+    "title": "Full Stack Engineer",
+    "location": "Hyderabad, India",
+    "url": "https://example.com/jobs/greenbyte-fs",
+    "days_ago": 1,
+    "description": "We need someone with 4+ years building React and Node.js applications at scale, owning architecture and mentoring juniors. Experience with AWS, Kubernetes and Terraform required."
+  },
+  {
+    "id": "demo:fogcity:6",
+    "company": "FogCity Analytics",
+    "title": "Software Engineer I",
+    "location": "San Francisco, CA",
+    "url": "https://example.com/jobs/fogcity",
+    "days_ago": 0,
+    "description": "New grad role on our data platform team. Python, SQL, Airflow."
+  },
+  {
+    "id": "demo:chaiops:7",
+    "company": "ChaiOps",
+    "title": "Graduate Software Engineer",
+    "location": "Mumbai, India",
+    "url": "https://example.com/jobs/chaiops-grad",
+    "days_ago": 12,
+    "description": "Graduate program for 2026 engineers. Java, SQL, React."
+  },
+  {
+    "id": "demo:mediquill:8",
+    "company": "Quillwork",
+    "title": "Associate Engineer - Data & ML",
+    "location": "Remote",
+    "url": "https://example.com/jobs/quillwork-ml",
+    "days_ago": 1,
+    "remote": true,
+    "description": "Entry-level role. Python, Pandas, scikit-learn and SQL for analytics; some exposure to LLMs is a plus. Power BI dashboards. 0-1 years."
+  }
+]

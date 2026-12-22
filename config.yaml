@@ -1,0 +1,45 @@
+# What to look for and where. Edit this file, no code changes needed.
+
+master_resume: data/master_resume.yaml
+
+search:
+  # A job is kept only if its TITLE contains one of these...
+  keywords: [software engineer, software developer, sde, ai engineer, ml engineer, backend, frontend,
+             full stack, fullstack, react, python developer, graduate, fresher, associate engineer, trainee]
+  # ...and none of these.
+  exclude_keywords: [senior, "sr.", "sr ", lead, principal, staff, manager, director, head of, architect,
+                     "5+ years", "4+ years", "3+ years"]
+  # Location must contain one of these (or the job is marked remote).
+  locations: [india, mumbai, pune, bangalore, bengaluru, hyderabad, chennai, gurgaon, gurugram, noida, delhi, remote]
+  max_age_days: 3          # only openings posted in the last N days
+
+sources:
+  demo: false              # true = add the sample jobs from data/sample_jobs.json
+  # Company career boards to watch. The name is the last part of the company's careers URL, e.g.
+  #   boards.greenhouse.io/<NAME>     jobs.lever.co/<NAME>     jobs.ashbyhq.com/<NAME>
+  # Open the company's careers page, check which system it uses, and add the name here.
+  greenhouse: []
+  lever: []
+  ashby: []
+  adzuna:                  # broad search across Indian job sites (free key, see README)
+    enabled: false
+    country: in
+    queries: ["software engineer fresher", "ai engineer", "react developer", "python developer"]
+    where: ""              # e.g. "Mumbai"; empty = all of India
+    pages: 1
+
+# Company website domains, used to look up recruiter emails (Hunter.io). Board name or company -> domain.
+company_domains:
+  # examplecompany: examplecompany.com
+
+limits:
+  max_jobs_to_score: 25        # per run
+  min_fit_score: 65            # 0-100; jobs below this are skipped
+  max_tailored_per_run: 5      # resumes + drafts prepared per run
+  max_revisions: 2             # extra tailoring rounds if the ATS check finds missing keywords
+  max_outreach_per_day: 5      # approved emails per day (quality over quantity)
+  max_llm_calls_per_run: 80    # stops runaway costs
+
+outreach:
+  use_gmail_drafts: false      # true = approved emails go to your Gmail Drafts folder (never sent automatically)
+  attach_resume: true

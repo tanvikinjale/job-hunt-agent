@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+outputs/
+data/*.db
+data/*.db-*
+data/master_resume.yaml
+data/gmail_credentials.json
+data/gmail_token.json
