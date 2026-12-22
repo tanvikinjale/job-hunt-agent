@@ -16,7 +16,7 @@ export default function Resume() {
   const info = data?.info;
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <PageHead title="Master resume">
         <button className="btn" disabled={(!dirty && data?.exists) || save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? "Saving…" : data?.exists ? (dirty ? "Save resume" : "Saved") : "Create my master resume"}

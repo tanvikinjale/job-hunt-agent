@@ -46,7 +46,7 @@ export default function Today({ status }) {
   const noSources = status && !status.sources.watchlist && !status.sources.adzuna && !status.sources.demo;
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <PageHead title="Today">
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-pencil">

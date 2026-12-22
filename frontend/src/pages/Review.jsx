@@ -84,9 +84,11 @@ function Detail({ p, decision, setDecision }) {
           <a className="text-sm underline" href={p.linkedin_search} target="_blank" rel="noreferrer">Find a recruiter at {p.company} on LinkedIn</a>
         </div>
         {!hasEmail && <p className="text-sm text-pencil">No recruiter email found, so there's only a LinkedIn note. Add a Hunter.io key and the company's website in Settings to look up emails.</p>}
-        {p.drafts.map((d) => (
-          <Draft key={d.id} d={d} edit={edits[String(d.id)]} onEdit={(v) => setEdit(String(d.id), v)} />
-        ))}
+        <div className={`grid gap-6 ${p.drafts.length > 1 ? "xl:grid-cols-2" : ""}`}>
+          {p.drafts.map((d) => (
+            <Draft key={d.id} d={d} edit={edits[String(d.id)]} onEdit={(v) => setEdit(String(d.id), v)} />
+          ))}
+        </div>
       </section>
 
       <div className="mt-6 flex flex-wrap gap-2 border-t border-rule pt-5">
@@ -136,7 +138,7 @@ export default function Review() {
   };
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <PageHead title="Review" />
       {result && (
         <div className="mb-6">

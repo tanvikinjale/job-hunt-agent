@@ -43,7 +43,7 @@ export default function Tracker() {
   });
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <PageHead title="Tracker">
         <input className="field max-w-64" placeholder="Search company or role" value={q} onChange={(e) => setQ(e.target.value)} />
       </PageHead>

@@ -59,7 +59,7 @@ export default function Settings() {
   const keys = status?.keys || {};
 
   return (
-    <div className="max-w-5xl pb-24">
+    <div className="pb-24">
       <PageHead title="Settings">
         <button className="btn" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? "Saving…" : dirty ? "Save settings" : "Saved"}
