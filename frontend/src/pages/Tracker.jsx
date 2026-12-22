@@ -6,7 +6,7 @@ import { PageHead } from "../components/bits.jsx";
 const CHANGEABLE = ["approved", "applied", "interviewing", "offer", "rejected", "closed"];
 const FILTERS = [
   ["", "All"], ["tailored", "Ready to review"], ["approved", "Approved"], ["applied", "Applied"],
-  ["interviewing", "Interviewing"], ["skipped", "Not a match"],
+  ["interviewing", "Interviewing"], ["saved", "Saved for next run"], ["skipped", "Not a match"],
 ];
 
 function JobFiles({ id }) {

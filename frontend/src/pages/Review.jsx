@@ -146,7 +146,7 @@ export default function Review() {
             Saved: {result.approved} approved, {result.skipped} passed on.{" "}
             {result.gmail_drafts ? `${result.gmail_drafts} email(s) are in your Gmail Drafts. ` : ""}
             {result.outbox ? `${result.outbox} email(s) saved to APPROVED_outreach.txt in each job's folder. ` : ""}
-            {result.over_cap ? `${result.over_cap} held back by your daily email limit. ` : ""}
+            {result.over_cap ? `${result.over_cap} held back by your daily email limit, kept in APPROVED_outreach.txt for another day. ` : ""}
             Nothing was sent. Apply on each job link and send the messages yourself, then mark them “Applied” in the <Link className="underline" to="/tracker">Tracker</Link>.
           </Notice>
         </div>

@@ -49,5 +49,5 @@ cd frontend; npm run build                  # rebuild frontend/dist after React 
 - [ ] Connect to Beyond Hire's ideas: reuse the same structured-review pattern.
 
 ## Current status
-Working: agent + web app (Today, Review, Tracker, Master resume, Settings), 13 tests passing, my real master resume added,
+Working: agent + web app (Today, Review, Tracker, Master resume, Settings), 42 tests passing, my real master resume added,
 tailored resumes fit on one page. Next: Gemini key, a company watchlist, then try a real run.

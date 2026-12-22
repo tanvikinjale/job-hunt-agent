@@ -2,7 +2,7 @@
 import json
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .config import get_settings
 from .utils import now_iso
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     posted_at TEXT, description TEXT, domain TEXT,
     first_seen TEXT, run_id TEXT,
     fit_score INTEGER, verdict TEXT, fit_reason TEXT,
-    status TEXT DEFAULT 'new',   -- new | scored | skipped | shortlisted | tailored | approved | rejected | applied
+    status TEXT DEFAULT 'new',   -- new | scored | skipped | saved | shortlisted | tailored | approved | rejected | applied
     resume_path TEXT, ats_coverage REAL, skill_gaps TEXT,
     updated_at TEXT
 );
@@ -90,6 +90,32 @@ def insert_job(job: dict, run_id: str):
          first_seen, run_id, status, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?, 'new', ?)""",
       (job["id"], job["source"], job["company"], job["title"], job.get("location", ""), job.get("url", ""),
        job.get("posted_at"), job.get("description", ""), job.get("domain"), now_iso(), run_id, now_iso()))
+
+
+STALE_RUN_HOURS = 2       # a run still "running" after this long was cut off (laptop shut down, window closed)
+SAVED_JOB_DAYS = 14       # after this long, a saved opening has probably closed
+
+
+def _hours_ago(hours) -> str:
+    return (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+
+
+def carry_over(limit: int, include_demo: bool = False) -> list:
+    """Jobs an earlier run didn't finish: good matches saved for later, and jobs from a run that failed or was cut off."""
+    x("UPDATE jobs SET status='skipped' WHERE status='saved' AND first_seen < ?", (_hours_ago(24 * SAVED_JOB_DAYS),))
+    return q("""SELECT j.id, j.source, j.company, j.title, j.location, j.url, j.posted_at, j.description, j.domain
+                FROM jobs j LEFT JOIN runs r ON r.id = j.run_id
+                WHERE (j.status = 'saved' OR (j.status IN ('new','scored','shortlisted','tailored') AND j.first_seen >= ?
+                       AND (r.status = 'failed' OR (r.status = 'running' AND r.started_at < ?))))
+                  AND (? OR j.source != 'demo')
+                ORDER BY j.fit_score DESC, j.first_seen DESC LIMIT ?""",
+             (_hours_ago(24 * SAVED_JOB_DAYS), _hours_ago(STALE_RUN_HOURS), include_demo, limit))
+
+
+def claim_job(job_id: str, run_id: str):
+    """Move a carried-over job into this run, and drop unreviewed drafts left by the run that failed."""
+    update_job(job_id, run_id=run_id, status="new")
+    x("UPDATE drafts SET status='rejected', decided_at=? WHERE job_id=? AND status='pending'", (now_iso(), job_id))
 
 
 def update_job(job_id: str, **fields):

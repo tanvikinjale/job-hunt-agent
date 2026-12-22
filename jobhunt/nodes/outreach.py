@@ -73,7 +73,7 @@ def draft_outreach(state):
     to_name = (to or {}).get("name")
     out, errors = None, []
     if llm.available():
-        prompt = (f"Candidate resume:\n{to_text(r)}\n\n<job>\nTitle: {job['title']}\nCompany: {job['company']}\n"
+        prompt = (f"Candidate resume:\n{to_text(r, contact=False)}\n\n<job>\nTitle: {job['title']}\nCompany: {job['company']}\n"
                   f"Link: {job.get('url', '')}\n{job.get('description', '')[:3000]}\n</job>\n\n"
                   f"Recruiter: {to_name or 'unknown'} ({(to or {}).get('position') or 'recruiting'})")
         try:

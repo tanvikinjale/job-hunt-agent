@@ -88,3 +88,22 @@ def supported_by(text: str, term: str) -> bool:
     if contains_term(text, term):
         return True
     return any(contains_term(text, a) for a in ALIASES.get(term.strip().lower(), []))
+
+
+# Well-known tech skills. Used to read job postings without AI, and by the truth guard to spot invented skills.
+TECH_TERMS = [
+    "Python", "Java", "JavaScript", "TypeScript", "C++", "C#", "Go", "Golang", "Rust", "Kotlin", "Swift", "SQL", "NoSQL",
+    "HTML", "CSS", "React", "React Native", "Next.js", "Angular", "Vue", "Node.js", "Express", "Django", "Flask",
+    "FastAPI", "Spring Boot", ".NET", "ASP.NET", "GraphQL", "REST", "REST APIs", "gRPC", "Microservices",
+    "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Elasticsearch", "Kafka", "RabbitMQ", "Docker", "Kubernetes",
+    "AWS", "Azure", "GCP", "Google Cloud", "Lambda", "Terraform", "CI/CD", "GitHub Actions", "Jenkins", "Git", "Linux",
+    "Machine Learning", "Deep Learning", "NLP", "Computer Vision", "PyTorch", "TensorFlow", "scikit-learn", "Pandas",
+    "NumPy", "LLM", "LLMs", "Generative AI", "GenAI", "RAG", "LangChain", "LangGraph", "Vector Database", "Embeddings",
+    "Prompt Engineering", "Fine-tuning", "Hugging Face", "OpenAI", "Gemini", "AI Agents", "MCP", "Tailwind",
+    "Redux", "Jest", "Pytest", "Unit Testing", "System Design", "Data Structures", "Algorithms", "OOP", "Agile",
+    "Power BI", "Tableau", "Excel", "Spark", "Airflow", "ETL", "Data Pipelines", "Figma", "Firebase", "Supabase",
+]
+
+# These are also ordinary English words ("go", "express"), so the truth guard only counts them with this exact spelling.
+EVERYDAY_WORDS = {"Go", "Rust", "Swift", "REST", "React", "Angular", "Express", "Flask", "Lambda", "Excel", "Spark",
+                  "Agile", "Jest", "Gemini", "Tableau"}

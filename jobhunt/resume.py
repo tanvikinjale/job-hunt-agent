@@ -7,7 +7,7 @@ import re
 
 import yaml
 
-from .utils import contains_term, norm, supported_by
+from .utils import EVERYDAY_WORDS, TECH_TERMS, contains_term, norm, supported_by
 
 NUM_RE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|\+|x|k|lakh|cr)?", re.I)
 BULLETS_LATEST, BULLETS_OLDER, BULLETS_OLDEST, BULLETS_PROJECT = 4, 2, 1, 2
@@ -66,9 +66,38 @@ def for_prompt(m) -> str:
 
 
 # ---------- guards ----------
+NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9+#]*(?:[./][A-Za-z0-9+#]+)*")
+
+
+def _unknown_names(new: str, known: str) -> list:
+    """Words written like a product or company name ('Snowflake', 'DynamoDB') that `known` never mentions.
+    This catches tools that are in no skill list. The first word of a sentence is always capitalised, so it only
+    counts if it also has a capital later on."""
+    out = []
+    for hit in NAME_RE.finditer(new):
+        word, before = hit.group(), new[:hit.start()].rstrip()
+        starts_sentence = not before or before[-1] in ".!?:;"
+        looks_like_name = any(c.isupper() for c in word[1:]) or (word[0].isupper() and not starts_sentence)
+        if len(word) > 1 and looks_like_name:
+            forms = {word, word + "s", word[:-1] if word.endswith("s") else word}     # LLM / LLMs
+            if not any(supported_by(known, f) for f in forms):
+                out.append(word)
+    return out
+
+
 def _invented_terms(new: str, original: str, master_txt: str, vocab) -> list:
-    """Skills/tools named in `new` that the master resume never mentions."""
-    return [k for k in vocab if contains_term(new, k) and not supported_by(original, k) and not supported_by(master_txt, k)]
+    """Skills/tools named in `new` that the master resume never mentions. Checks the job's keywords, the well-known
+    skills in TECH_TERMS, and anything else that looks like a name."""
+    known = f"{original}\n{master_txt}"
+    bad, rest = [], new
+    for k in dict.fromkeys([*vocab, *TECH_TERMS]):
+        if not contains_term(new, k):
+            continue
+        if supported_by(known, k):
+            rest = re.sub(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", " ", rest, flags=re.I)
+        elif k in vocab or k not in EVERYDAY_WORDS or re.search(rf"\b{re.escape(k)}\b", new):
+            bad.append(k)
+    return bad + [n for n in _unknown_names(rest, known) if not any(contains_term(b, n) for b in bad)]
 
 
 def _new_numbers(new: str, original: str) -> list:
@@ -78,7 +107,7 @@ def _new_numbers(new: str, original: str) -> list:
 
 def safe_rewrite(new: str, original: str, master_txt: str, vocab, notes: list, label: str) -> str:
     new = (new or "").strip()
-    if not new:
+    if not new or new == original:
         return original
     bad = _invented_terms(new, original, master_txt, vocab)
     nums = _new_numbers(new, original)
@@ -196,9 +225,10 @@ def dates(e) -> str:
     return " - ".join(str(x) for x in (e.get("start"), e.get("end")) if x)
 
 
-def to_text(r: dict) -> str:
+def to_text(r: dict, contact: bool = True) -> str:
+    """The resume as plain text. Use contact=False for AI prompts: the AI never needs your phone or email."""
     b = r["basics"]
-    out = [b.get("name", ""), contact_line(b), "", "SUMMARY", r["summary"], "", "SKILLS"]
+    out = [b.get("name", ""), *([contact_line(b)] if contact else []), "", "SUMMARY", r["summary"], "", "SKILLS"]
     out += [f"{cat}: {', '.join(items)}" for cat, items in r["skills"]]
     if r["experience"]:
         out += ["", "EXPERIENCE"]

@@ -106,7 +106,7 @@ def cmd_review(args):
         sm = service.submit(run["run_id"], decisions)
         print(f"\nDone: {sm.get('approved', 0)} approved, {sm.get('skipped', 0)} skipped, "
               f"{sm.get('gmail_drafts', 0)} Gmail drafts, {sm.get('outbox', 0)} saved to APPROVED_outreach.txt, "
-              f"{sm.get('over_cap', 0)} held back by the daily limit.")
+              f"{sm.get('over_cap', 0)} held back by the daily limit (kept in APPROVED_outreach.txt for another day).")
         print("Nothing was sent. Send emails from Gmail / the outreach file yourself, and apply on the job link.")
 
 

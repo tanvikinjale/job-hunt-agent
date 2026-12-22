@@ -4,20 +4,8 @@ from .. import llm
 from ..config import get_settings
 from ..models import KeywordsOut, TailoredOut
 from ..resume import all_skills, apply_tailoring, for_prompt, full_text, load_master, local_tailor, to_text
-from ..utils import contains_term, norm, supported_by
+from ..utils import TECH_TERMS, contains_term, norm, supported_by
 
-TECH_TERMS = [
-    "Python", "Java", "JavaScript", "TypeScript", "C++", "C#", "Go", "Golang", "Rust", "Kotlin", "Swift", "SQL", "NoSQL",
-    "HTML", "CSS", "React", "React Native", "Next.js", "Angular", "Vue", "Node.js", "Express", "Django", "Flask",
-    "FastAPI", "Spring Boot", ".NET", "ASP.NET", "GraphQL", "REST", "REST APIs", "gRPC", "Microservices",
-    "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Elasticsearch", "Kafka", "RabbitMQ", "Docker", "Kubernetes",
-    "AWS", "Azure", "GCP", "Google Cloud", "Lambda", "Terraform", "CI/CD", "GitHub Actions", "Jenkins", "Git", "Linux",
-    "Machine Learning", "Deep Learning", "NLP", "Computer Vision", "PyTorch", "TensorFlow", "scikit-learn", "Pandas",
-    "NumPy", "LLM", "LLMs", "Generative AI", "GenAI", "RAG", "LangChain", "LangGraph", "Vector Database", "Embeddings",
-    "Prompt Engineering", "Fine-tuning", "Hugging Face", "OpenAI", "Gemini", "AI Agents", "MCP", "Tailwind",
-    "Redux", "Jest", "Pytest", "Unit Testing", "System Design", "Data Structures", "Algorithms", "OOP", "Agile",
-    "Power BI", "Tableau", "Excel", "Spark", "Airflow", "ETL", "Data Pipelines", "Figma", "Firebase", "Supabase",
-]
 SOFT_TERMS = ["communication", "teamwork", "problem solving", "ownership", "collaboration", "leadership"]
 
 KW_SYSTEM = ("Extract the keywords an Applicant Tracking System would look for in this job posting. "

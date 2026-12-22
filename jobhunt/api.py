@@ -26,7 +26,7 @@ async def lifespan(_app):
 app = FastAPI(title="Job Hunt Agent", docs_url=None, redoc_url=None, lifespan=lifespan)
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
-JOB_STATUSES = ["new", "scored", "skipped", "shortlisted", "tailored", "approved", "rejected", "applied",
+JOB_STATUSES = ["new", "scored", "skipped", "saved", "shortlisted", "tailored", "approved", "rejected", "applied",
                 "interviewing", "offer", "closed"]
 
 

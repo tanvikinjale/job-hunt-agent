@@ -20,6 +20,6 @@ export const fmtDate = (iso) => {
 };
 
 export const STATUS_LABEL = {
-  new: "New", scored: "Scored", skipped: "Not a match", shortlisted: "Shortlisted", tailored: "Ready to review",
+  new: "New", scored: "Scored", skipped: "Not a match", saved: "Saved for next run", shortlisted: "Shortlisted", tailored: "Ready to review",
   approved: "Approved", rejected: "Passed on", applied: "Applied", interviewing: "Interviewing", offer: "Offer", closed: "Closed",
 };

@@ -57,6 +57,8 @@ def finalize(state):
                 if cap_left <= 0:
                     db.set_draft(dr["id"], status="over_daily_cap")
                     stats["over_cap"] += 1
+                    outbox.append("HELD BACK: you reached today's email limit. Send this one yourself on another day.\n"
+                                  f"EMAIL to {dr.get('to_name') or ''} <{dr['to_email']}>\nSubject: {dr['subject']}\n\n{dr['body']}\n")
                     continue
                 cap_left -= 1
                 if use_gmail:
