@@ -10,6 +10,7 @@ import yaml
 from .utils import contains_term, norm, supported_by
 
 NUM_RE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:%|\+|x|k|lakh|cr)?", re.I)
+BULLETS_LATEST, BULLETS_OLDER, BULLETS_OLDEST, BULLETS_PROJECT = 4, 2, 1, 2
 YEARS_RE = re.compile(r"\b\d+\+?\s*(?:years?|yrs?)\b", re.I)
 
 
@@ -24,6 +25,7 @@ def load_master(path) -> dict:
     m.setdefault("skills", {})
     m.setdefault("education", [])
     m.setdefault("certifications", [])
+    m.setdefault("achievements", [])
     return m
 
 
@@ -45,7 +47,7 @@ def full_text(m) -> str:
             parts += [b["text"] for b in e["bullets"]]
     for ed in m.get("education") or []:
         parts += [str(v) for v in ed.values()]
-    parts += [str(c) for c in m.get("certifications") or []]
+    parts += [str(c) for c in (m.get("certifications") or []) + (m.get("achievements") or [])]
     return "\n".join(p for p in parts if p)
 
 
@@ -150,6 +152,12 @@ def apply_tailoring(m: dict, t: dict, jd_vocab: list, max_projects: int = 3):
     projects = build("projects", t.get("projects"), keep_all=False)[:max_projects]
     if not projects:
         projects = build("projects", [{"entry_id": p["id"], "bullets": []} for p in m.get("projects") or []], False)[:max_projects]
+    # One-page budget: latest job 4 bullets, next job 2, older jobs 1, projects 2 (the most relevant come first)
+    for i, e in enumerate(experience):
+        cap = BULLETS_LATEST if i == 0 else BULLETS_OLDER if i == 1 else BULLETS_OLDEST
+        e["bullets"] = e["bullets"][:cap]
+    for p in projects:
+        p["bullets"] = p["bullets"][:BULLETS_PROJECT]
 
     return {
         "basics": m.get("basics", {}),
@@ -158,6 +166,7 @@ def apply_tailoring(m: dict, t: dict, jd_vocab: list, max_projects: int = 3):
         "experience": experience,
         "projects": projects,
         "education": m.get("education", []),
+        "achievements": m.get("achievements", []),
         "certifications": m.get("certifications", []),
     }, notes
 
@@ -204,6 +213,8 @@ def to_text(r: dict) -> str:
     out += ["", "EDUCATION"]
     for ed in r["education"]:
         out.append(" | ".join(str(x) for x in (ed.get("degree"), ed.get("institution"), dates(ed), ed.get("score")) if x))
+    if r.get("achievements"):
+        out += ["", "ACHIEVEMENTS"] + [f"- {a}" for a in r["achievements"]]
     if r.get("certifications"):
         out += ["", "CERTIFICATIONS"] + [f"- {c}" for c in r["certifications"]]
     return "\n".join(out).strip() + "\n"

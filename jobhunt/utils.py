@@ -75,7 +75,7 @@ ALIASES = {
     "genai": ["generative ai", "llm", "llms", "rag"],
     "generative ai": ["genai", "llm", "llms", "rag"],
     "llm": ["llms", "large language model"],
-    "vector database": ["pgvector", "vector db", "qdrant", "pinecone", "chroma"],
+    "vector database": ["pgvector", "vector db", "vector search", "faiss", "qdrant", "pinecone", "chroma"],
     "ai agents": ["multi-agent", "langgraph", "agentic"],
     "nodejs": ["node.js", "node"],
     "postgres": ["postgresql"],

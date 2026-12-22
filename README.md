@@ -32,10 +32,27 @@ tool calling (job APIs, Hunter, Gmail), a call budget, a model fallback, caching
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 copy .env.example .env
-.\.venv\Scripts\python -m jobhunt run --demo     # sample jobs + example resume, no keys needed
-.\.venv\Scripts\python -m jobhunt review         # approve / edit / skip
+.\.venv\Scripts\python -m jobhunt ui            # opens the web app at http://127.0.0.1:8765
 ```
-Look in `outputs/<date>/` for each job's resume (.docx), ATS report, job notes and outreach drafts.
+Or double-click `Start Job Hunt Desk.bat`. In the app: tick **Include sample jobs**, press **Find new jobs**, then open **Review**.
+Each job's resume (.docx), ATS report, job notes and drafts are also saved in `outputs/<date>/`.
+
+### The web app
+
+| Page | What it's for |
+|---|---|
+| **Today** | Start a search and watch it work live; counts; recent runs |
+| **Review** | One job at a time: fit stamp, download the tailored resume, skill gaps, edit the email / LinkedIn note, then Approve or Pass |
+| **Tracker** | Every job seen; change status (applied, interviewing, offer…); see each ATS report and the approved messages |
+| **Master resume** | Edit the resume the agent works from |
+| **Settings** | Job titles, locations, companies to watch, Adzuna, recruiter emails, limits, Gmail drafts |
+
+The web app only works on your own computer (it listens on 127.0.0.1 and refuses requests from other websites).
+You don't need Node.js to use it, because the built app is in `frontend/dist`. Only if you change the React code:
+```powershell
+cd frontend; npm install; npm run dev     # live-reloading page on http://localhost:5173 (keep `python -m jobhunt ui` running)
+npm run build                             # rebuild frontend/dist when you're done
+```
 
 ## Make it yours
 
@@ -59,13 +76,14 @@ Look in `outputs/<date>/` for each job's resume (.docx), ATS report, job notes a
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\schedule_windows.ps1    # daily at 9:30 AM
 ```
-The run pauses at the review step and waits. Run `python -m jobhunt review` whenever you have 10 minutes.
+The run pauses at the review step and waits. Open the web app (or run `python -m jobhunt review`) whenever you have 10 minutes.
 Your laptop must be on at that time (Task Scheduler runs a missed task when the laptop next wakes).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `python -m jobhunt ui` | Open the web app |
 | `python -m jobhunt run [--demo]` | Find, score and tailor today's openings, then pause |
 | `python -m jobhunt review` | Approve / edit / skip each package (`--approve-all`, `--skip-all`) |
 | `python -m jobhunt status` | Counts by status, runs waiting, today's outreach |
@@ -87,6 +105,8 @@ Your laptop must be on at that time (Task Scheduler runs a missed task when the 
 ```
 jobhunt/
   __main__.py      command line
+  api.py           web API for the React app (localhost only)
+  service.py       starts runs, live progress, review decisions (shared by CLI and web app)
   graph.py         the LangGraph workflow
   nodes/           discover.py, score.py, tailor.py, outreach.py, review.py
   sources/         greenhouse.py, lever.py, ashby.py, adzuna.py, demo.py
@@ -95,6 +115,7 @@ jobhunt/
   llm.py           Gemini: structured output, cache, fallback, call budget
   db.py            SQLite tracker
   gmail.py         optional Gmail drafts
+frontend/          React + Vite + Tailwind web app (src/pages: Today, Review, Tracker, Resume, Settings)
 data/              master resume, sample jobs, databases (personal files are git-ignored)
 outputs/           one folder per day, one sub-folder per job
 tests/

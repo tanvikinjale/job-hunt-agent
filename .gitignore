@@ -8,3 +8,6 @@ data/*.db-*
 data/master_resume.yaml
 data/gmail_credentials.json
 data/gmail_token.json
+frontend/node_modules/
+config.yaml.bak
+data/*.bak

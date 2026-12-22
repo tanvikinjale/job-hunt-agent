@@ -44,8 +44,12 @@ CREATE TABLE IF NOT EXISTS llm_cache (key TEXT PRIMARY KEY, value TEXT);
 
 @contextmanager
 def conn():
-    c = sqlite3.connect(get_settings().db_path, timeout=30)
+    path = get_settings().db_path
+    fresh = not path.exists()
+    c = sqlite3.connect(path, timeout=30)
     c.row_factory = sqlite3.Row
+    if fresh:                      # database deleted or first start: create the tables
+        c.executescript(SCHEMA)
     try:
         yield c
         c.commit()

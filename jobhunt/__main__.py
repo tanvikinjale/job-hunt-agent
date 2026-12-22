@@ -5,6 +5,7 @@
   status                what's in the tracker
   export                write outputs/tracker.csv
   applied <job_id>      mark a job as applied
+  ui                    open the web app (http://127.0.0.1:8765)
   graph                 print the workflow as a Mermaid diagram
 """
 import argparse
@@ -13,63 +14,28 @@ import os
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+import threading
 
-from langgraph.types import Command
-
-from . import db, llm
+from . import db, service
 from .config import get_settings
-from .graph import build_graph, open_app
-
-
-def _cfg(run_id):
-    return {"configurable": {"thread_id": run_id}, "recursion_limit": 60}
-
-
-def _pending_payload(app, run_id):
-    st = app.get_state(_cfg(run_id))
-    for t in st.tasks:
-        for it in t.interrupts:
-            return it.value
-    return None
+from .graph import build_graph
 
 
 def cmd_run(args):
-    s = get_settings()
-    if args.demo:
-        s.config["sources"] = {**s.config["sources"], "demo": True}
-    example = s.data_dir / "master_resume.example.yaml"
-    if not s.resume_path.exists() and args.demo and example.exists():
-        print("(demo) data/master_resume.yaml not found, using the example resume")
-        s.config["master_resume"] = str(example)
-    if not s.resume_path.exists():
-        sys.exit(f"Master resume not found at {s.resume_path}. Copy data/master_resume.example.yaml there and fill it in.")
-    db.init()
-    llm.reset_budget(s.config["limits"]["max_llm_calls_per_run"])
-    run_id = datetime.now().strftime("%Y%m%d-%H%M%S")
-    db.start_run(run_id)
-    print(f"Run {run_id}  (AI: {'Gemini ' + s.gemini_model if s.llm_enabled else 'off - using local fallbacks'})")
-    app, conn = open_app()
-    try:
-        result = app.invoke({"run_id": run_id}, _cfg(run_id))
-    except Exception:
-        db.set_run(run_id, "failed")
-        raise
-    finally:
-        conn.close()
-    for line in result.get("log") or []:
-        print(" -", line)
-    for e in result.get("errors") or []:
-        print(" ! ", e)
-    if "__interrupt__" in result:
-        pkgs = result["__interrupt__"][0].value["packages"]
-        print(f"\n{len(pkgs)} application package(s) ready for review:")
-        for p in pkgs:
-            print(f"  [{p['fit']['score']:>3}] {p['title']} at {p['company']}  ->  {p['folder']}")
-        print("\nNext: python -m jobhunt review")
-    else:
-        print("\nNothing new to review today.")
-    print(f"AI calls used: {llm.calls_made()}")
+    run_id = service.new_run_id()
+    prog = service.run(run_id, demo=args.demo)
+    for e in prog["events"]:
+        print((" ! " if e["kind"] == "error" else " - ") + e["text"])
+    if prog["status"] == "failed":
+        sys.exit(1)
+    if prog["status"] == "waiting_review":
+        for r in service.pending():
+            if r["run_id"] == run_id:
+                print(f"\n{len(r['packages'])} application package(s) ready for review:")
+                for p in r["packages"]:
+                    print(f"  [{p['fit']['score']:>3}] {p['title']} at {p['company']}  ->  {p['folder']}")
+        print("\nNext: python -m jobhunt review   (or open the web app: python -m jobhunt ui)")
+    print(f"AI calls used: {prog.get('llm_calls', 0)}")
 
 
 def _edit_text(text):
@@ -121,37 +87,27 @@ def _ask_package(p):
 
 
 def cmd_review(args):
-    db.init()
-    waiting = db.runs_waiting()
+    waiting = service.pending()
     if not waiting:
         print("No runs waiting for review.")
         return
-    app, conn = open_app()
-    try:
-        for run in waiting:
-            payload = _pending_payload(app, run["id"])
-            if not payload:
-                db.set_run(run["id"], "done")
+    for run in waiting:
+        print(f"\nRun {run['run_id']}: {len(run['packages'])} package(s)")
+        decisions = {}
+        for p in run["packages"]:
+            if args.approve_all or args.skip_all:
+                decisions[p["job_id"]] = {"action": "approve" if args.approve_all else "skip"}
                 continue
-            print(f"\nRun {run['id']}: {len(payload['packages'])} package(s)")
-            decisions = {}
-            for p in payload["packages"]:
-                if args.approve_all or args.skip_all:
-                    decisions[p["job_id"]] = {"action": "approve" if args.approve_all else "skip"}
-                    continue
-                action, edits = _ask_package(p)
-                if action == "later":
-                    print("Stopped. This run stays paused; run `python -m jobhunt review` again later.")
-                    return
-                decisions[p["job_id"]] = {"action": action, "edits": edits}
-            out = app.invoke(Command(resume=decisions), _cfg(run["id"]))
-            sm = out.get("summary") or {}
-            print(f"\nDone: {sm.get('approved', 0)} approved, {sm.get('skipped', 0)} skipped, "
-                  f"{sm.get('gmail_drafts', 0)} Gmail drafts, {sm.get('outbox', 0)} saved to APPROVED_outreach.txt, "
-                  f"{sm.get('over_cap', 0)} held back by the daily limit.")
-            print("Nothing was sent. Send emails from Gmail / the outreach file yourself, and apply on the job link.")
-    finally:
-        conn.close()
+            action, edits = _ask_package(p)
+            if action == "later":
+                print("Stopped. This run stays paused; run `python -m jobhunt review` again later.")
+                return
+            decisions[p["job_id"]] = {"action": action, "edits": edits}
+        sm = service.submit(run["run_id"], decisions)
+        print(f"\nDone: {sm.get('approved', 0)} approved, {sm.get('skipped', 0)} skipped, "
+              f"{sm.get('gmail_drafts', 0)} Gmail drafts, {sm.get('outbox', 0)} saved to APPROVED_outreach.txt, "
+              f"{sm.get('over_cap', 0)} held back by the daily limit.")
+        print("Nothing was sent. Send emails from Gmail / the outreach file yourself, and apply on the job link.")
 
 
 def cmd_status(args):
@@ -184,6 +140,17 @@ def cmd_applied(args):
     print("Marked as applied.")
 
 
+def cmd_ui(args):
+    import webbrowser
+
+    import uvicorn
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"Job Hunt Agent UI on {url}  (Ctrl+C to stop)")
+    if not args.no_browser:
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    uvicorn.run("jobhunt.api:app", host="127.0.0.1", port=args.port, log_level="warning")
+
+
 def cmd_graph(args):
     print(build_graph().get_graph(xray=True).draw_mermaid())
 
@@ -203,6 +170,10 @@ def main(argv=None):
     a = sub.add_parser("applied")
     a.add_argument("job_id")
     a.set_defaults(fn=cmd_applied)
+    u = sub.add_parser("ui", help="open the web app")
+    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--no-browser", action="store_true")
+    u.set_defaults(fn=cmd_ui)
     sub.add_parser("graph").set_defaults(fn=cmd_graph)
     args = ap.parse_args(argv)
     args.fn(args)

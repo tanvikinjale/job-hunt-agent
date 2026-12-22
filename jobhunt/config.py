@@ -100,3 +100,11 @@ def get_settings() -> Settings:
         adzuna_app_id=os.getenv("ADZUNA_APP_ID", "").strip(),
         adzuna_app_key=os.getenv("ADZUNA_APP_KEY", "").strip(),
     )
+
+
+def read_config_file() -> dict:
+    """config.yaml merged with defaults, read fresh from disk (ignores temporary changes like demo mode)."""
+    s = get_settings()
+    p = Path(os.getenv("JOBHUNT_CONFIG") or s.root / "config.yaml")
+    user_cfg = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return _merge(DEFAULTS, user_cfg or {})
